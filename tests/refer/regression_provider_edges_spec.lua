@@ -260,6 +260,15 @@ describe("refer regression provider edges", function()
         local runtime_file_stub
         local lsp_start_stub
         local lsp_stop_stub
+        local deprecate_stub
+
+        local function uri_from_fname(path)
+            if vim.uri and vim.uri.from_fname then
+                return vim.uri.from_fname(path)
+            end
+            ---@diagnostic disable-next-line: deprecated
+            return vim.uri_from_fname(path)
+        end
 
         after_each(function()
             for _, s in ipairs {
@@ -271,6 +280,7 @@ describe("refer regression provider edges", function()
                 runtime_file_stub,
                 lsp_start_stub,
                 lsp_stop_stub,
+                deprecate_stub,
             } do
                 if s then
                     s:revert()
@@ -321,10 +331,11 @@ describe("refer regression provider edges", function()
 
         it("fast-jumps when an LSP request returns a single result", function()
             stub_single_client()
+            deprecate_stub = stub(vim, "deprecate")
             jump_stub = stub(util, "jump_to_location")
             buf_request_stub = stub(vim.lsp, "buf_request", function(_, _, _, callback)
                 callback(nil, {
-                    uri = vim.uri_from_fname(vim.fn.getcwd() .. "/lua/refer/init.lua"),
+                    uri = uri_from_fname(vim.fn.getcwd() .. "/lua/refer/init.lua"),
                     range = { start = { line = 4, character = 2 }, ["end"] = { line = 4, character = 5 } },
                 }, nil, nil)
             end)
@@ -332,6 +343,7 @@ describe("refer regression provider edges", function()
             lsp.definitions()
 
             assert.stub(util.jump_to_location).was_called(1)
+            assert.stub(vim.deprecate).was_not_called()
         end)
 
         it("opens a picker when an LSP request returns multiple results", function()
@@ -345,11 +357,11 @@ describe("refer regression provider edges", function()
             buf_request_stub = stub(vim.lsp, "buf_request", function(_, _, _, callback)
                 callback(nil, {
                     {
-                        uri = vim.uri_from_fname(vim.fn.getcwd() .. "/lua/refer/init.lua"),
+                        uri = uri_from_fname(vim.fn.getcwd() .. "/lua/refer/init.lua"),
                         range = { start = { line = 4, character = 2 }, ["end"] = { line = 4, character = 5 } },
                     },
                     {
-                        uri = vim.uri_from_fname(vim.fn.getcwd() .. "/lua/refer/util.lua"),
+                        uri = uri_from_fname(vim.fn.getcwd() .. "/lua/refer/util.lua"),
                         range = { start = { line = 6, character = 1 }, ["end"] = { line = 6, character = 4 } },
                     },
                 }, nil, nil)

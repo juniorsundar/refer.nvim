@@ -4,6 +4,17 @@ local M = {}
 local refer = require "refer"
 local util = require "refer.util"
 
+---Convert a URI to a file path, preferring Neovim 0.13+ `vim.uri.to_fname`
+---@param uri string
+---@return string
+local function uri_to_fname(uri)
+    if vim.uri and vim.uri.to_fname then
+        return vim.uri.to_fname(uri)
+    end
+    ---@diagnostic disable-next-line: deprecated
+    return vim.uri_to_fname(uri)
+end
+
 ---Generic handler for LSP location requests
 ---@param method string LSP method name (e.g. "textDocument/definition")
 ---@param label string Label for messages (e.g. "definitions")
@@ -52,7 +63,7 @@ local function lsp_request(method, label, title, opts, param_modifier)
             local range = loc.range or loc.targetSelectionRange or loc.targetRange
 
             if uri and range then
-                local filename = vim.uri_to_fname(uri)
+                local filename = uri_to_fname(uri)
                 filename = vim.uv.fs_realpath(filename) or filename
                 local lnum = range.start.line + 1
                 local col = range.start.character + 1
