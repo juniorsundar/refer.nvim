@@ -1,5 +1,5 @@
 *refer.nvim.txt*
-                          For Neovim >= 0.10.0    Last change: 2026 October 01
+                         For Neovim >= 0.10.0    Last change: 2026 December 22
 
 ==============================================================================
 Table of Contents                               *refer.nvim-table-of-contents*
@@ -186,7 +186,7 @@ TUTORIALS & ADVANCED USAGE             *refer.nvim-tutorials-&-advanced-usage*
     - Static List Picker
     - Async Command Picker
     - Enabling Previews for Custom Items
-- |refer.nvim-refer.nvim-creating-extensions|
+- |refer.nvim-creating-extensions|
 - Enabling Built-in Extras
 
 
